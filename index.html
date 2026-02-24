@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlideGuide - Ice Sports Coach</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Nunito is rounder and friendlier -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="min-h-screen flex flex-col items-center p-6 relative">
+    <script type="module" src="/src/main.js"></script>
+
+
+    <!-- Header -->
+    <header class="relative z-10 w-full max-w-4xl flex justify-between items-center mb-8 py-4 border-b border-sky-100">
+        <div class="flex items-center gap-3">
+            <!-- Custom Composite Icon: Skater Body + Snowflake Head -->
+            <div class="relative w-10 h-10 flex items-center justify-center">
+                <!-- Main Body -->
+                <i class="fa-solid fa-person-skating text-4xl text-sky-500"></i>
+                <!-- Mask to hide original head (matches background color approx) -->
+                <div class="absolute w-4 h-4 rounded-full"
+                    style="background-color: #f0f9ff; top: 1px; right: 5px; z-index: 10;"></div>
+                <!-- Snowflake Head - Adjusted position to sit perfectly as the head -->
+                <i class="fa-solid fa-snowflake text-sky-500 absolute text-sm"
+                    style="top: 2px; right: 6px; z-index: 20;"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold tracking-tight text-slate-800">Glide<span
+                    class="cool-gradient">Guide</span></h1>
+        </div>
+        <div
+            class="text-sm font-semibold text-slate-500 hidden sm:block bg-white/60 px-4 py-2 rounded-full shadow-sm border border-sky-50">
+            AI-Assisted Skill Correction
+        </div>
+    </header>
+
+
+    <main class="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Left Column: Controls & Camera -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Selection Panel -->
+            <div class="glass-panel p-5 rounded-3xl">
+                <div class="flex items-center gap-6">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 tracking-wide">Choose
+                            Sport</label>
+                        <select id="sportSelect"
+                            class="w-full bg-sky-50/50 border border-sky-200 text-slate-700 font-semibold rounded-xl p-3 focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none transition shadow-inner">
+                            <option value="hockey">Ice Hockey</option>
+                            <option value="figureskating">Figure Skating</option>
+                        </select>
+                    </div>
+                    <div class="flex-1 border-l-2 border-sky-100 pl-6 flex items-center">
+                        <div class="text-sm font-medium text-slate-600">
+                            <i class="fa-solid fa-wand-magic-sparkles text-sky-500 mr-2 text-lg"></i>
+                            Auto-Detection Enabled
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Viewport -->
+            <div
+                class="relative w-full bg-slate-900 rounded-3xl overflow-hidden shadow-2xl shadow-sky-900/10 aspect-video border-4 border-white group">
+                <!-- Live Camera Feed -->
+                <video id="liveVideo" autoplay muted playsinline class="w-full h-full object-cover"></video>
+
+                <!-- Recorded Playback (Hidden initially) -->
+                <video id="playbackVideo" controls playsinline
+                    class="recorded w-full h-full object-contain hidden"></video>
+
+
+                <!-- Hidden Canvas for Frame Capture -->
+                <canvas id="captureCanvas" class="hidden"></canvas>
+
+
+                <!-- Status Indicators -->
+                <div id="recordingIndicator"
+                    class="absolute top-4 right-4 flex items-center gap-2 bg-rose-500 text-white px-4 py-1.5 rounded-full text-xs font-bold hidden animate-pulse shadow-md">
+                    <div class="w-2 h-2 bg-white rounded-full"></div> REC
+                </div>
+
+
+                <!-- Initial Permission Overlay -->
+                <div id="cameraOverlay"
+                    class="absolute inset-0 flex flex-col items-center justify-center bg-slate-800/90 z-10 backdrop-blur-sm">
+                    <div class="bg-white/10 p-6 rounded-full mb-4">
+                        <i class="fa-solid fa-camera text-5xl text-sky-200"></i>
+                    </div>
+                    <p class="text-sky-50 text-lg font-semibold mb-6">Camera access is required</p>
+                    <button id="startCameraBtn"
+                        class="bg-sky-500 hover:bg-sky-600 text-white px-8 py-3 rounded-2xl font-bold transition shadow-lg shadow-sky-500/30 transform hover:-translate-y-0.5">
+                        Enable Camera
+                    </button>
+                </div>
+            </div>
+
+
+            <!-- Action Bar -->
+            <div class="flex justify-center gap-4">
+                <input type="file" id="videoUpload" accept="video/*" class="hidden">
+
+                <button id="uploadBtn"
+                    class="flex items-center gap-2 bg-white hover:bg-sky-50 text-slate-600 border border-slate-200 px-6 py-3 rounded-2xl font-bold shadow-sm transition transform hover:scale-105">
+                    <i class="fa-solid fa-upload text-sky-400"></i> Upload
+                </button>
+
+
+                <button id="recordBtn"
+                    class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-sky-500/30 transition transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-circle"></i> Record
+                </button>
+
+                <button id="stopBtn"
+                    class="hidden flex items-center gap-2 bg-slate-700 hover:bg-slate-800 text-white px-8 py-3 rounded-2xl font-bold shadow-lg transition">
+                    <i class="fa-solid fa-square"></i> Stop
+                </button>
+
+
+                <button id="analyzeBtn"
+                    class="hidden flex items-center gap-2 bg-cyan-500 hover:bg-cyan-600 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-cyan-500/30 transition transform hover:scale-105">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze
+                </button>
+
+
+                <button id="deleteBtn"
+                    class="hidden flex items-center gap-2 bg-slate-200 hover:bg-slate-300 text-slate-600 px-5 py-3 rounded-2xl font-bold shadow-md transition"
+                    title="Discard Video">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- Right Column: Analysis Results -->
+        <div class="lg:col-span-1">
+            <div id="analysisPanel"
+                class="h-full glass-panel rounded-3xl p-6 flex flex-col relative overflow-hidden min-h-[500px]">
+
+                <!-- Default State -->
+                <div id="analysisPlaceholder"
+                    class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 space-y-6">
+                    <div class="bg-sky-100 p-6 rounded-full">
+                        <i class="fa-solid fa-chart-line text-5xl text-sky-300"></i>
+                    </div>
+                    <p class="text-lg font-medium text-slate-500">Record yourself! <br>The AI will help you improve.</p>
+                </div>
+
+
+                <!-- Loading State -->
+                <div id="analysisLoading"
+                    class="hidden flex-1 flex flex-col items-center justify-center text-center space-y-4">
+                    <div class="loader"></div>
+                    <p class="text-sky-500 font-bold animate-pulse text-lg">Analyzing motion sequence...</p>
+                    <p id="detectionStatus" class="text-sm text-slate-500">Watching video...</p>
+                </div>
+
+
+                <!-- Results State -->
+                <div id="analysisContent" class="hidden flex flex-col h-full">
+                    <div class="border-b-2 border-sky-100 pb-5 mb-5">
+                        <div class="flex flex-col gap-2">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wide">Detected Skill
+                                    </h2>
+                                    <h3 id="detectedSkillName"
+                                        class="text-2xl font-extrabold text-slate-800 leading-tight"></h3>
+                                </div>
+                                <span id="confidenceBadge"
+                                    class="bg-sky-100 text-sky-600 text-xs font-bold px-3 py-1.5 rounded-lg border border-sky-200 whitespace-nowrap">High
+                                    Confidence</span>
+                            </div>
+
+                            <!-- Manual Override Trigger -->
+                            <button id="wrongSkillBtn"
+                                class="text-xs self-start flex items-center gap-2 text-slate-400 hover:text-sky-500 transition mt-1 font-semibold group">
+                                <i class="fa-solid fa-pen-to-square group-hover:rotate-12 transition-transform"></i>
+                                <span class="border-b border-transparent group-hover:border-sky-500">Wrong skill? Fix it
+                                    here</span>
+                            </button>
+
+                            <!-- Manual Override Dropdown (Hidden initially) -->
+                            <div id="manualOverrideContainer"
+                                class="hidden mt-3 animate-fade-in bg-white p-3 rounded-xl shadow-lg border border-sky-100">
+                                <label class="text-xs font-bold text-slate-400 mb-2 block uppercase">Select correct
+                                    skill:</label>
+                                <select id="manualSkillSelect"
+                                    class="w-full bg-slate-50 text-sm text-slate-700 font-semibold border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-sky-400 outline-none">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="flex-1 overflow-y-auto space-y-6 pr-2 custom-scrollbar">
+                        <!-- Technical Feedback -->
+                        <div class="bg-white/50 p-4 rounded-2xl border border-white shadow-sm">
+                            <h3
+                                class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-2 text-lg"></i>
+                                Common Mistakes
+                            </h3>
+                            <ul id="mistakesList"
+                                class="text-sm text-slate-700 space-y-3 list-disc pl-5 font-medium leading-relaxed">
+                                <!-- Populated by JS -->
+                            </ul>
+                        </div>
+
+
+                        <!-- Corrections -->
+                        <div class="bg-sky-50 p-5 rounded-2xl border border-sky-100 shadow-sm">
+                            <h3 class="text-sm font-bold text-sky-600 uppercase tracking-wider mb-3 flex items-center">
+                                <i class="fa-solid fa-check-circle mr-2 text-lg"></i>
+                                Coach's Tip
+                            </h3>
+                            <p id="correctionText" class="text-sm text-slate-700 leading-relaxed font-medium">
+                                <!-- Populated by JS -->
+                            </p>
+                        </div>
+
+
+                        <!-- Resources -->
+                        <div>
+                            <h3
+                                class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center">
+                                <i class="fa-brands fa-youtube text-red-500 mr-2 text-lg"></i>
+                                Learn More
+                            </h3>
+                            <a id="youtubeLink" href="#" target="_blank"
+                                class="block bg-white hover:bg-sky-50 border border-slate-100 p-4 rounded-2xl transition group shadow-sm hover:shadow-md hover:border-sky-200">
+                                <div class="flex justify-between items-center">
+                                    <span
+                                        class="text-sm font-bold text-slate-700 group-hover:text-sky-600 transition-colors">Watch
+                                        Tutorials</span>
+                                    <i
+                                        class="fa-solid fa-external-link-alt text-xs text-slate-400 group-hover:text-sky-400"></i>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-1 font-medium">Search results for this skill</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </main>
+
+
+</body>
+
+</html>

@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: #f0f9ff;
+    /* sky-50 */
+    background-image: linear-gradient(120deg, #f0f9ff 0%, #e0f2fe 100%);
+    /* soft sky gradient */
+    color: #334155;
+    /* slate-700 */
+    overflow-x: hidden;
+    /* Prevent horizontal scroll from snow */
+}
+
+.cool-gradient {
+    background: linear-gradient(90deg, #38bdf8 0%, #3b82f6 100%);
+    /* Sky to Blue */
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.15), 0 8px 10px -6px rgba(14, 165, 233, 0.1);
+}
+
+video {
+    transform: scaleX(-1);
+    /* Mirror effect for webcam */
+}
+
+/* Don't mirror the playback of the recorded video */
+video.recorded {
+    transform: scaleX(1);
+}
+
+.loader {
+    border: 4px solid #bae6fd;
+    /* sky-200 */
+    border-top: 4px solid #0ea5e9;
+    /* sky-500 */
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Custom scrollbar for the analysis panel */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(240, 249, 255, 0.5);
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #7dd3fc;
+    /* sky-300 */
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #38bdf8;
+    /* sky-400 */
+}
+
+
+/* Snowflakes CSS */
+.snowflake {
+    position: fixed;
+    top: -10%;
+    color: #7dd3fc;
+    /* Darkened slightly from #bae6fd */
+    user-select: none;
+    pointer-events: none;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    z-index: 0;
+}
+
+
+@keyframes fall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
